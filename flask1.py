@@ -44,11 +44,11 @@ def login():
             db.session.add(usr)
             db.session.commit()
         flash("login succesfull !!")
-        return redirect(url_for("user"))
+        return redirect(url_for("home"))
     else: 
         if "user"  in session:
             flash("Already cossion kia !")
-            return redirect(url_for("user")) 
+            return redirect(url_for("home")) 
 
         return render_template("login.html")
 
