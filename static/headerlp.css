@@ -1,0 +1,35 @@
+body{
+    background-color: #b2b2b2;
+    font-family: Arial, sans-serif;
+    margin: 0;
+}
+nav ul{
+    height: 50px;
+    background-color: #6e6d6d;
+    display: flex;
+    list-style: none;
+    margin-top: 0px;
+    border-bottom: 5px solid #969494;
+}
+nav li{
+    height : 30px;
+    width : 150px;
+    margin: 10px 0px 0px 0px;
+    background-color: #6e6d6d;
+    padding: 5px 10px;
+    text-align: center;
+}
+nav li:hover{
+    background-color: #969494;
+    border-radius: 10px 10px 0px 0px;
+}
+
+nav a{
+    text-decoration: none;
+    font-size: 20px;
+    color: #0c0c0c;
+}
+.container {
+    max-width: 95%;
+    margin: auto;
+}
