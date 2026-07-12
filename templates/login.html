@@ -2,16 +2,18 @@
 {% block title %}login page{% endblock %}
 
 {% block content %}
-    {% with messages = get_flashed_messages() %}
-    {% if messages %}
-        {% for msg in messages %}
-            <p>{{msg}}</p>
-        {% endfor %}
-    {% endif %}
-    {% endwith %}
-<form action="#" method="post">
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+{% for msg in messages %}
+<p>{{msg}}</p>
+{% endfor %}
+{% endif %}
+{% endwith %}
+<form action="{{url_for('login')}}" method="post">
     <p>Name:</p>
-    <p><input type ="text" name="nm" /></p>
-    <p><input type ="submit" value="submit" /></p>
+    <p><input type="text" name="username" /></p>
+    <p>password:</p>
+    <p><input type="password" name="password" /></p>
+    <p><input type="submit" value="submit" /></p>
 </form>
 {% endblock %}

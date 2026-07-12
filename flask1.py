@@ -1,90 +1,86 @@
 from flask import Flask,redirect,url_for,render_template,request,session,flash
-from datetime import timedelta
 from flask_sqlalchemy import SQLAlchemy
+from flask_bcrypt import Bcrypt
+from flask_migrate import Migrate
+from flask_login import login_user , logout_user,current_user,login_required,LoginManager
 
 app = Flask(__name__)
 app.secret_key = "ss"
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///users.sqlite3'
-app.config['SQLALCHEMY_TRACK_MODIFICATIONS']= False
-app.permanent_session_lifetime = timedelta(minutes= 5)
+
 
 db= SQLAlchemy(app)
+migrate = Migrate(app, db)
+bcrypt = Bcrypt(app)
+login_manager = LoginManager(app)
 
-class users(db.Model):
-    _id = db.Column(db.Integer,primary_key=True)
-    name= db.Column("name",db.String(100))
-    email =db.Column("email",db.String(100))
+# import sys
+# sys.modules['flask1'] = sys.modules[__name__] use only while migrating 
 
-    def __init__(self,name,email):
-        self.name= name
-        self.email= email
+@login_manager.user_loader
+def load_user(user_id):
+    from models import users
+    return db.session.get(users, int(user_id))
 
 @app.route("/")
-
 def home():
     return render_template("index.html")
 
 @app.route("/view")
 def view():
+    from models import users
     return render_template("view.html",values=users.query.all())
+
 @app.route("/login",methods=["POST",'GET'])
-
 def login():
-    if request.method == "POST":
-        session.permanent =True
-        user = request.form["nm"]
-        session["user"]= user  
-        found_user =users.query.filter_by(name=user).first()
-
-        if  found_user:
-            session["email"] =found_user.email
-        
-        else:
-            usr=users(user,"")
-            db.session.add(usr)
-            db.session.commit()
-        flash("login succesfull !!")
+    from models import users
+    if current_user.is_authenticated:
         return redirect(url_for("home"))
-    else: 
-        if "user"  in session:
-            flash("Already cossion kia !")
-            return redirect(url_for("home")) 
-
+    if request.method=="GET":
         return render_template("login.html")
-
-@app.route("/user", methods=["POST","GET"])
-def user():
-    email= None
-    if "user" in session:
-        user = session["user"]
-
-        if request.method == "POST" :
-            email = request.form["email"]
-            session["email"]=email
-            found_user =users.query.filter_by(name=user).first()
-            found_user.email = email
-            db.session.commit()
-            flash("email has been saved !" , "suceess")
+    elif request.method=="POST":
+        username=request.form.get("username")
+        password=request.form.get("password")
+        user=users.query.filter(users.username == username).first()
+        if user: 
+            if bcrypt.check_password_hash(user.password,password):
+                login_user(user)
+                return render_template("login.html")
+            else:
+                flash("password is wrong")
+                return render_template("login.html")        
         else:
-            if "email" in session:
-                email = session["email"]
+            flash("username is not found")  
+            return render_template("login.html") 
 
-        return render_template("user.html" , user = user,email=email)
-    else:
+
+@app.route("/signup",methods=['GET','POST'])
+def signup():
+    from models import users
+    if current_user.is_authenticated: #if user is already logged-in and tries to signup
+        return redirect(url_for("home"))
+    if request.method=="GET":
+        return render_template("signup.html")
+    elif request.method=="POST":
+        username= request.form.get("username")
+        password = request.form.get("password")
+        email = request.form.get("email")
+        hashed_password = bcrypt.generate_password_hash(password)
+        if users.query.filter(users.username == username).first():
+            flash("user already exixts")
+            return render_template("signin.html")
+        user = users(password=hashed_password,username= username,email=email)
+        db.session.add(user)
+        db.session.commit()
         return redirect(url_for("login"))
     
 @app.route("/logout")
 def logout():
+    logout_user()
     flash(f"Logged out successfully !",'info')
-    session.pop("user",None) 
-    session.pop("email",None)
-    return redirect(url_for("login"))
-
-
+    return redirect(url_for('login'))
 
 if __name__ == "__main__":
-    with app.app_context():
-        db.create_all()
     app.run(debug=True)
 
  
