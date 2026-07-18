@@ -1,30 +1,355 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
-    <link rel="stylesheet" href="{{ url_for('static', filename='headerlp.css') }}">
-    <title>{% block title %}{% endblock %} </title>
+
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% block title %}{% endblock %}
+    </title>
+
+    <!-- Bootstrap -->
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- Custom CSS -->
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
 
 </head>
 
 <body>
-    <header>
-        <h2>LOCAL</h2>
-        <nav>
-            <ul>
-                <li class="home"><a href="/home">Home</a></li>
-                {% if current_user.is_authenticated %}
-                <li class="Logout"><a href="/logout">Logout</a></li>
-                {% else %}
-                <li class="Login"><a href="/login">Login</a></li>
-                {% endif %}
-            </ul>
-        </nav>
-    </header>
-    <div class="container">
+
+    <!-- ==========================
+         BACKGROUND WATERMARK LOGOS
+    =========================== -->
+
+    <div class="logo-gray"></div>
+    <div class="logo-color"></div>
+
+    <!-- ==========================
+            NAVBAR
+    =========================== -->
+
+    <nav class="navbar navbar-expand-lg custom-navbar">
+
+        <div class="container-fluid">
+
+            <!-- Logo -->
+
+            <a class="navbar-brand d-flex align-items-center gap-2"
+               href="#">
+
+                <!--<img src="{{ url_for('static', filename='Lplogo_colored.png') }}"
+                     width="38"
+                     height="38">-->
+
+                <span class="brand-text">
+
+                    Local
+
+                </span>
+
+            </a>
+
+            <!-- Mobile Toggle -->
+
+            <button class="navbar-toggler"
+
+                    type="button"
+
+                    data-bs-toggle="collapse"
+
+                    data-bs-target="#navbarSupportedContent">
+
+                <span class="navbar-toggler-icon">
+
+                </span>
+
+            </button>
+
+            <!-- Menu -->
+
+            <div class="collapse navbar-collapse"
+
+                 id="navbarSupportedContent">
+
+                <!-- Left Menu -->
+
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+
+                    <li class="nav-item">
+
+                        <a class="nav-link active"
+
+                           href="{{ url_for('home') }}">
+
+                            Home
+
+                        </a>
+
+                    </li>
+
+                    <li class="nav-item">
+
+                        <a class="nav-link"
+
+                           href="{{ url_for('signup') }}">
+
+                            Sign Up
+
+                        </a>
+
+                    </li>
+
+                    <li class="nav-item">
+
+                        <a class="nav-link"
+
+                           href="{{ url_for('login') }}">
+
+                            Login
+
+                        </a>
+
+                    </li>
+
+                    <li class="nav-item">
+
+                        <a class="nav-link"
+
+                           href="{{ url_for('logout') }}">
+
+                            Logout
+
+                        </a>
+
+                    </li>
+
+                </ul>
+
+                <!-- Search -->
+
+                <form class="d-flex me-3">
+
+                    <input
+
+                        class="form-control me-2"
+
+                        type="search"
+
+                        placeholder="Search nearby services...">
+
+                    <button
+
+                        class="btn custom-search-btn"
+
+                        type="submit">
+
+                        Search
+
+                    </button>
+
+                </form>
+
+                <!-- LOCATION -->
+
+                <div class="dropdown">
+
+                    <button
+
+                        class="btn location-btn dropdown-toggle"
+
+                        type="button"
+
+                        data-bs-toggle="dropdown"
+
+                        aria-expanded="false">
+
+                        <span id="selectedLocation">
+
+                            Choose Location
+
+                        </span>
+
+                    </button>
+
+                    <div class="dropdown-menu dropdown-menu-end location-dropdown">
+
+                        <h6>
+
+                            Select Your Location
+
+                        </h6>
+
+                        <hr>
+
+                        <label class="form-label">
+
+                            State
+
+                        </label>
+
+                        <select
+
+                            id="state"
+
+                            class="form-select">
+
+                            <option selected disabled>
+
+                                Select State
+
+                            </option>
+
+                            <option>
+
+                                Andhra Pradesh
+
+                            </option>
+
+                            <option>
+
+                                Telangana
+
+                            </option>
+
+                            <option>
+
+                                Karnataka
+
+                            </option>
+
+                            <option>
+
+                                Tamil Nadu
+
+                            </option>
+
+                            <option>
+
+                                Kerala
+
+                            </option>
+
+                            <option>
+
+                                Maharashtra
+
+                            </option>
+
+                        </select>
+
+                        <label
+
+                            class="form-label mt-3">
+
+                            City
+
+                        </label>
+
+                        <select
+
+                            id="city"
+
+                            class="form-select">
+
+                            <option selected disabled>
+
+                                Select City
+
+                            </option>
+
+                            <option>
+
+                                Visakhapatnam
+
+                            </option>
+
+                            <option>
+
+                                Vijayawada
+
+                            </option>
+
+                            <option>
+
+                                Hyderabad
+
+                            </option>
+
+                            <option>
+
+                                Bengaluru
+
+                            </option>
+
+                            <option>
+
+                                Chennai
+
+                            </option>
+
+                            <option>
+
+                                Kochi
+
+                            </option>
+
+                            <option>
+
+                                Mumbai
+
+                            </option>
+
+                        </select>
+
+                        <button
+
+                            id="applyBtn"
+
+                            class="btn custom-apply-btn w-100 mt-4">
+
+                            Apply Location
+
+                        </button>
+                        <button class="btn btn-outline-danger w-100 mt-2" id="clearLocation">Clear Location</button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </nav>
+
+    <!-- ==========================
+          PAGE CONTENT
+    =========================== -->
+
+    <main class="container py-5">
+
         {% block content %}
+
         {% endblock %}
-    </div>
+
+    </main>
+
+    <!-- Bootstrap -->
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Custom JS -->
+
+    <script src="{{ url_for('static', filename='webcolor.js') }}"></script>
+
 </body>
 
 </html>
