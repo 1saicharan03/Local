@@ -2,6 +2,6 @@
 {% block title %} View all user {% endblock %}
 {% block content %}
 {% for item in values %}
-<p> Name : {{item.username}} ,password : {{item.password}}, Email: {{item.email}}</p>
+<p> Name : {{item.username}} ,Email: {{item.email}}, Role: {{item.role}}</p>
 {% endfor %}
 {% endblock %}
