@@ -1,0 +1,8 @@
+instance/
+users_backup.sqlite3
+codebase.txt
+__pycache__/
+*.pyc
+venv/
+.venv/
+.vscode/
