@@ -21,6 +21,8 @@
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
 
+    <link rel="stylesheet" href="{{ url_for('static',filename='webcolor.css')}}">
+
 </head>
 
 <body>
@@ -81,57 +83,44 @@
 
                 <!-- Left Menu -->
 
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
 
                     <li class="nav-item">
-
-                        <a class="nav-link active"
-
-                           href="{{ url_for('home') }}">
-
-                            Home
-
-                        </a>
-
+                        <a class="nav-link {% if request.endpoint == 'home' %}active{% endif %}"
+                            href="{{ url_for('home') }}">Home</a>
                     </li>
 
-                    <li class="nav-item">
+                    {% if current_user.is_authenticated %}
 
-                        <a class="nav-link"
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.endpoint == 'profile' %}active{% endif %}"
+                                 href="{{ url_for('profile') }}">My Profile</a>
+                        </li>
 
-                           href="{{ url_for('signup') }}">
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}"
+                                 href="{{ url_for('dashboard') }}">Dashboard</a>
+                        </li>
 
-                            Sign Up
+                        <li class="nav-item">
+                             <a class="nav-link" href="{{ url_for('logout') }}">Logout</a>
+                        </li>
 
-                        </a>
+    {% else %}
 
-                    </li>
+        <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'login' %}active{% endif %}"
+               href="{{ url_for('login') }}">Login</a>
+        </li>
 
-                    <li class="nav-item">
+        <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'signup' %}active{% endif %}"
+               href="{{ url_for('signup') }}">Sign Up</a>
+        </li>
 
-                        <a class="nav-link"
+    {% endif %}
 
-                           href="{{ url_for('login') }}">
-
-                            Login
-
-                        </a>
-
-                    </li>
-
-                    <li class="nav-item">
-
-                        <a class="nav-link"
-
-                           href="{{ url_for('logout') }}">
-
-                            Logout
-
-                        </a>
-
-                    </li>
-
-                </ul>
+</ul>
 
                 <!-- Search -->
 
@@ -334,10 +323,19 @@
           PAGE CONTENT
     =========================== -->
 
-    <main class="container py-5">
+        <main class="container py-5">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, msg in messages %}
+                <div class="alert alert-{{ 'danger' if category == 'message' else category }} alert-dismissible fade show"
+                     role="alert">
+                    {{ msg }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endwith %}
 
         {% block content %}
-
         {% endblock %}
 
     </main>

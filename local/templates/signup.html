@@ -1,30 +1,102 @@
-{% extends "base.html"%}
-{% block title %}login page{% endblock %}
+{% extends "base.html" %}
+{% block title %}Sign Up - Local{% endblock %}
 
 {% block content %}
-{% with messages = get_flashed_messages() %}
-{% if messages %}
-{% for msg in messages %}
-<p>{{msg}}</p>
-{% endfor %}
-{% endif %}
-{% endwith %}
-<form action="{{url_for('signup')}}" method="post">
-    <p>Name:</p>
-    <p><input type="text" name="username" /></p>
-    <p>Email:</p>
-    <p><input type="text" name="email" /></p>
-    <p>password:</p>
-    <p><input type="password" name="password" /></p>
-    <p><input type="submit" value="submit" /></p>
-    <p>Phone:</p><p><input type="text" name="phone" /></p>
-    <p>State:</p><p><input type="text" name="state" /></p>
-    <p>City:</p><p><input type="text" name="city" /></p>
-    <p>I am a:</p>
-    <p><select name="role">
-        <option value="consumer">Consumer</option>
-        <option value="worker">Worker</option>
-</select></p>
-<p>Occupation (workers only):</p><p><input type="text" name="occupation" /></p>
-</form>
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+
+        <div class="card shadow border-0 rounded-4">
+            <div class="card-body p-4 p-md-5">
+
+                <h3 class="text-center fw-bold mb-1">Create your account</h3>
+                <p class="text-center text-muted mb-4">Join Local in a minute</p>
+
+                <form action="{{ url_for('signup') }}" method="post">
+
+                    <!-- Role -->
+                    <div class="mb-4">
+                        <label class="form-label d-block">I am a</label>
+
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="role"
+                                   id="roleConsumer" value="consumer" checked>
+                            <label class="form-check-label" for="roleConsumer">Consumer</label>
+                        </div>
+
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="role"
+                                   id="roleWorker" value="worker">
+                            <label class="form-check-label" for="roleWorker">Worker</label>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Username</label>
+                        <input type="text" class="form-control" id="username"
+                               name="username" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="email"
+                               name="email" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="password"
+                               name="password" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="phone" class="form-label">Phone</label>
+                        <input type="tel" class="form-control" id="phone" name="phone">
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="signupState" class="form-label">State</label>
+                            <input type="text" class="form-control" id="signupState" name="state">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="signupCity" class="form-label">City</label>
+                            <input type="text" class="form-control" id="signupCity" name="city">
+                        </div>
+                    </div>
+
+                    <!-- Workers only -->
+                    <div class="mb-4 d-none" id="occupationGroup">
+                        <label for="occupation" class="form-label">Occupation</label>
+                        <input type="text" class="form-control" id="occupation"
+                               name="occupation" placeholder="e.g. Electrician, Plumber">
+                    </div>
+
+                    <button type="submit" class="btn custom-apply-btn w-100">Sign Up</button>
+
+                </form>
+
+                <p class="text-center mt-4 mb-0">
+                    Already have an account? <a href="{{ url_for('login') }}">Login</a>
+                </p>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    const roleRadios = document.querySelectorAll('input[name="role"]');
+    const occupationGroup = document.getElementById("occupationGroup");
+    const occupationInput = document.getElementById("occupation");
+
+    function toggleOccupation() {
+        const isWorker = document.getElementById("roleWorker").checked;
+        occupationGroup.classList.toggle("d-none", !isWorker);
+        occupationInput.required = isWorker;
+    }
+
+    roleRadios.forEach(r => r.addEventListener("change", toggleOccupation));
+    toggleOccupation();
+</script>
 {% endblock %}

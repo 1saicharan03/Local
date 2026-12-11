@@ -78,6 +78,17 @@ def signup():
     db.session.commit()
     return redirect(url_for("login"))
 
+
+@app.route("/profile")
+@login_required
+def profile():
+    return render_template("profile.html")
+
+
+@app.route("/dashboard")
+@login_required
+def dashboard():
+    return render_template("dashboard.html")
     
 @app.route("/logout")
 @login_required
