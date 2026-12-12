@@ -5,4 +5,19 @@
 <p>Name: {{ current_user.username }}</p>
 <p>Email: {{ current_user.email }}</p>
 <p>Role: {{ current_user.role }}</p>
+
+{% if current_user.role == 'worker' and current_user.worker_profile %}
+    {% set wp = current_user.worker_profile %}
+    <hr>
+    <p>Occupation: {{ wp.occupation }}</p>
+    <p>Charges: {{ wp.charges or "Not set" }}</p>
+    <p>Experience: {% if wp.experience is not none %}{{ wp.experience }} yrs{% else %}Not set{% endif %}</p>
+    <p>Phone: {{ current_user.phone or "Not set" }}</p>
+    <p>Status:
+        <span class="badge {{ 'bg-success' if wp.is_available else 'bg-secondary' }}">
+            {{ 'Available' if wp.is_available else 'Busy' }}
+        </span>
+    </p>
+    <a href="{{ url_for('profile_edit') }}" class="btn custom-apply-btn">Edit Profile</a>
+{% endif %}
 {% endblock %}

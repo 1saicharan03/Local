@@ -124,26 +124,10 @@
 
                 <!-- Search -->
 
-                <form class="d-flex me-3">
-
-                    <input
-
-                        class="form-control me-2"
-
-                        type="search"
-
-                        placeholder="Search nearby services...">
-
-                    <button
-
-                        class="btn custom-search-btn"
-
-                        type="submit">
-
-                        Search
-
-                    </button>
-
+                <form class="d-flex" action="{{ url_for('search') }}" method="get" role="search">
+                    <input class="form-control me-2" type="search" name="q"
+                        placeholder="Search" aria-label="Search">
+                    <button class="btn btn-outline-light" type="submit">Search</button>
                 </form>
 
                 <!-- LOCATION -->

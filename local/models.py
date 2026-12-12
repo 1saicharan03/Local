@@ -27,7 +27,7 @@ class WorkerProfile(db.Model):
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'),
                         nullable=False, unique=True)   # one profile per user
     occupation = db.Column(db.String(100), nullable=False)
-    charges = db.Column(db.Float, nullable=True)        # e.g. rupees per hour/day
+    charges = db.Column(db.String(50), nullable=True)         # e.g. rupees per hour/day
     is_available = db.Column(db.Boolean, nullable=False,
                              default=True, server_default=db.true())
     experience = db.Column(db.Integer, nullable=True)   # years

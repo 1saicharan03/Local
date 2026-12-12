@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Edit Profile - Local{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow border-0 rounded-4">
+            <div class="card-body p-4 p-md-5">
+
+                <h3 class="text-center fw-bold mb-4">Edit worker profile</h3>
+
+                <!-- Instant availability toggle (not part of the form) -->
+                {% if wp %}
+                <div class="d-flex align-items-center justify-content-between border rounded-3 p-3 mb-4">
+                    <div>
+                        <div class="fw-semibold">Availability</div>
+                        <span id="availabilityLabel"
+                              class="badge {{ 'bg-success' if wp.is_available else 'bg-secondary' }}">
+                            {{ 'Available' if wp.is_available else 'Busy' }}
+                        </span>
+                    </div>
+                    <div class="form-check form-switch fs-4 m-0">
+                        <input class="form-check-input" type="checkbox" role="switch"
+                               id="availabilityToggle"
+                               {% if wp.is_available %}checked{% endif %}>
+                    </div>
+                </div>
+                <div id="toggleError" class="text-danger small mb-3 d-none"></div>
+                {% endif %}
+
+                <form action="{{ url_for('profile_edit') }}" method="post">
+
+                    <div class="mb-3">
+                        <label for="occupation" class="form-label">Occupation</label>
+                        <input type="text" class="form-control" id="occupation" name="occupation"
+                               value="{{ data.occupation }}" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="charges" class="form-label">Charges</label>
+                        <input type="text" class="form-control" id="charges" name="charges"
+                               value="{{ data.charges }}" maxlength="50"
+                               placeholder='e.g. ₹300/hr or Per Job'>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="experience" class="form-label">Experience (years)</label>
+                        <input type="number" class="form-control" id="experience" name="experience"
+                               value="{{ data.experience }}" min="0" max="60">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="phone" class="form-label">Phone number</label>
+                        <input type="tel" class="form-control" id="phone" name="phone"
+                               value="{{ data.phone }}" required>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="bio" class="form-label">About you (optional)</label>
+                        <textarea class="form-control" id="bio" name="bio" rows="3">{{ data.bio }}</textarea>
+                    </div>
+
+                    <button type="submit" class="btn custom-apply-btn w-100">Save changes</button>
+                    <a href="{{ url_for('profile') }}" class="btn btn-link w-100 mt-2">Cancel</a>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if wp %}
+<script>
+    const toggle = document.getElementById("availabilityToggle");
+    const label = document.getElementById("availabilityLabel");
+    const errBox = document.getElementById("toggleError");
+
+    function render(isAvailable) {
+        toggle.checked = isAvailable;
+        label.textContent = isAvailable ? "Available" : "Busy";
+        label.className = "badge " + (isAvailable ? "bg-success" : "bg-secondary");
+    }
+
+    toggle.addEventListener("change", async () => {
+        const previous = !toggle.checked;     // state before the click
+        toggle.disabled = true;
+        errBox.classList.add("d-none");
+        try {
+            const res = await fetch("{{ url_for('toggle_availability') }}", { method: "POST" });
+            if (!res.ok || res.redirected) throw new Error("request failed");
+            const data = await res.json();
+            render(data.is_available);        // trust the server's answer
+        } catch (e) {
+            render(previous);                 // roll back the switch
+            errBox.textContent = "Couldn't update availability. Please try again.";
+            errBox.classList.remove("d-none");
+        } finally {
+            toggle.disabled = false;
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}
