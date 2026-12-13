@@ -5,7 +5,7 @@ from flask_login import (login_user , logout_user,current_user,login_required)
 from local.models import users , WorkerProfile
 from functools import wraps
 from flask import redirect , url_for , render_template , request, session ,flash,jsonify
-
+from sqlalchemy import func,or_
 
 @login_manager.user_loader
 def load_user(user_id):
@@ -84,8 +84,36 @@ def signup():
 
 @app.route('/search')
 def search():
-    q = request.args.get('q', '')
-    return render_template('search.html', query=q)
+    q = request.args.get('q', '').strip()
+    state = request.args.get('state', '').strip()
+    city = request.args.get('city', '').strip()
+
+    # Only workers, joined with their profile
+    query = users.query.join(users.worker_profile).filter(users.role == "worker")
+
+    # Text match on occupation, name or bio
+    if q:
+        pattern = f"%{q}%"
+        query = query.filter(or_(
+            WorkerProfile.occupation.ilike(pattern),
+            users.username.ilike(pattern),
+            WorkerProfile.bio.ilike(pattern),
+        ))
+
+    # Location filters, case-insensitive
+    if state:
+        query = query.filter(func.lower(users.state) == state.lower())
+    if city:
+        query = query.filter(func.lower(users.city) == city.lower())
+
+    # Available workers first, then most experienced
+    results = query.order_by(
+        WorkerProfile.is_available.desc(),
+        WorkerProfile.experience.desc(),
+    ).all()
+
+    return render_template('search.html', query=q, state=state,
+                           city=city, results=results)
 
 def worker_required(view):
     """Use under @login_required. Redirects non-workers to their profile."""

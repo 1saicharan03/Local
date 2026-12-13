@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Search - Local{% endblock %}
+
+{% block content %}
+<h2 class="mb-1">Search results</h2>
+
+<p class="text-muted mb-4">
+    {% if query %}Showing results for <strong>{{ query }}</strong>{% else %}Showing all workers{% endif %}
+    {% if city and state %}
+        in <strong>{{ city }}, {{ state }}</strong>
+    {% elif state %}
+        in <strong>{{ state }}</strong>
+    {% elif city %}
+        in <strong>{{ city }}</strong>
+    {% endif %}
+    &middot; {{ results|length }} found
+</p>
+
+{% if results %}
+<div class="row g-4">
+    {% for user in results %}
+    {% set wp = user.worker_profile %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card shadow-sm border-0 rounded-4 h-100">
+            <div class="card-body p-4">
+
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div>
+                        <h5 class="fw-bold mb-0">{{ user.username }}</h5>
+                        <div class="text-muted">{{ wp.occupation }}</div>
+                    </div>
+                    <span class="badge {{ 'bg-success' if wp.is_available else 'bg-secondary' }}">
+                        {{ 'Available' if wp.is_available else 'Busy' }}
+                    </span>
+                </div>
+
+                <p class="mb-1 small">
+                    {% if user.city or user.state %}
+                        {{ user.city or '' }}{% if user.city and user.state %}, {% endif %}{{ user.state or '' }}
+                    {% else %}
+                        Location not set
+                    {% endif %}
+                </p>
+                <p class="mb-1 small">Charges: {{ wp.charges or 'Not set' }}</p>
+                <p class="mb-1 small">
+                    Experience:
+                    {% if wp.experience is not none %}{{ wp.experience }} yrs{% else %}Not set{% endif %}
+                </p>
+
+                {% if wp.bio %}
+                    <p class="small text-muted mt-2 mb-0">{{ wp.bio|truncate(100) }}</p>
+                {% endif %}
+
+                {% if user.phone %}
+                    <hr>
+                    <a href="tel:{{ user.phone }}" class="btn custom-apply-btn btn-sm w-100">
+                        Call {{ user.phone }}
+                    </a>
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% else %}
+<div class="text-center text-muted py-5">
+    <h5>No workers found</h5>
+    <p class="mb-0">Try a different search or change your location.</p>
+</div>
+{% endif %}
+{% endblock %}

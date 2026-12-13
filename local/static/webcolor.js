@@ -7,6 +7,16 @@ const stateSelect = document.getElementById("state");
 const citySelect = document.getElementById("city");
 const locationText = document.getElementById("selectedLocation");
 
+// Hidden inputs inside the navbar search form
+const searchState = document.getElementById("searchState");
+const searchCity = document.getElementById("searchCity");
+
+// Keep the search form's hidden inputs in sync with the chosen location
+function syncSearchLocation(state, city) {
+    searchState.value = state || "";
+    searchCity.value = city || "";
+}
+
 // ================================
 // APPLY LOCATION
 // ================================
@@ -36,6 +46,9 @@ applyBtn.addEventListener("click", function () {
     localStorage.setItem("selectedState", state);
     localStorage.setItem("selectedCity", city);
     localStorage.setItem("theme", "color");
+
+    // Send location with the next search
+    syncSearchLocation(state, city);
 
     // Close Dropdown
     const dropdownButton = document.querySelector(".location-btn");
@@ -69,7 +82,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
         locationText.textContent =
             `${savedCity}, ${savedState}`;
-
+        syncSearchLocation(savedState, savedCity);
     }
 
 });
@@ -92,6 +105,9 @@ clearBtn.addEventListener("click", () => {
     localStorage.removeItem("selectedState");
     localStorage.removeItem("selectedCity");
     localStorage.removeItem("theme");
+
+     // Search everywhere again
+    syncSearchLocation("", "");
 
     // Close dropdown
     const dropdownButton = document.querySelector(".location-btn");

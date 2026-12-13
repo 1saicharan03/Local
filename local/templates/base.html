@@ -127,6 +127,9 @@
                 <form class="d-flex" action="{{ url_for('search') }}" method="get" role="search">
                     <input class="form-control me-2" type="search" name="q"
                         placeholder="Search" aria-label="Search">
+
+                        <input type="hidden" name="state" id="searchState">
+                        <input type="hidden" name="city" id="searchCity">
                     <button class="btn btn-outline-light" type="submit">Search</button>
                 </form>
 
