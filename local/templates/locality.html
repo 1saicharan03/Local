@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Know Your Locality - Local{% endblock %}
+
+{% block content %}
+<h2 class="mb-1">Know Your Locality</h2>
+<p class="text-muted mb-3">
+    {% if city %}
+        Useful places and numbers in <strong>{{ city }}{% if state %}, {{ state }}{% endif %}</strong>
+    {% else %}
+        Hospitals, police stations and emergency numbers for your area
+    {% endif %}
+</p>
+
+{% if city %}
+<a href="{{ url_for('search', state=state or None, city=city) }}"
+   class="btn custom-apply-btn btn-sm mb-4">Find workers in {{ city }}</a>
+{% else %}
+<div class="mb-4"></div>
+{% endif %}
+
+<!-- Emergency numbers: always shown, same for every city -->
+<div class="card border-danger rounded-4 mb-4">
+    <div class="card-body p-4">
+        <h5 class="fw-bold text-danger mb-3">Emergency Numbers</h5>
+        <div class="row g-3">
+            {% for item in emergency %}
+            <div class="col-6 col-md-4 col-lg-3">
+                <a href="tel:{{ item.number }}"
+                   class="btn btn-outline-danger w-100 h-100 text-start p-3 d-flex flex-column justify-content-between">
+                    <span class="small">{{ item.name }}</span>
+                    <span class="fs-4 fw-bold">{{ item.number }}</span>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+{% if not city %}
+<div class="text-center text-muted py-5">
+    <h5>Choose your location first</h5>
+    <p class="mb-0">Use "Choose Location" in the navbar to see places near you.</p>
+</div>
+
+{% elif not directory %}
+<div class="text-center text-muted py-5">
+    <h5>We don't have {{ city }} listed yet</h5>
+    <p class="mb-0">The emergency numbers above work everywhere in India.</p>
+</div>
+
+{% else %}
+{% for cat in categories %}
+    {% set items = directory.get(cat, []) %}
+    <h4 class="fw-bold mt-4 mb-3">{{ cat }}</h4>
+
+    {% if items %}
+    <div class="row g-3">
+        {% for place in items %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card shadow-sm border-0 rounded-4 h-100">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-1">{{ place.name }}</h6>
+                    <p class="small text-muted mb-3">{{ place.area }}</p>
+
+                    <div class="d-flex gap-2">
+                        {% if place.phone %}
+                        <a href="tel:{{ place.phone }}"
+                           class="btn custom-apply-btn btn-sm flex-fill">Call</a>
+                        {% endif %}
+                        {% set map_query = place.name ~ " " ~ place.area ~ " " ~ city %}
+                        <a href="https://www.google.com/maps/search/?api=1&query={{ map_query|urlencode }}"
+                           target="_blank" rel="noopener"
+                           class="btn btn-outline-secondary btn-sm flex-fill">View on Map</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-muted">Nothing listed here yet for {{ city }}.</p>
+    {% endif %}
+{% endfor %}
+{% endif %}
+{% endblock %}

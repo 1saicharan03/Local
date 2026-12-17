@@ -6,6 +6,65 @@ from local.models import users , WorkerProfile
 from functools import wraps
 from flask import redirect , url_for , render_template , request, session ,flash,jsonify
 from sqlalchemy import func,or_
+import os
+import hmac
+from flask import abort
+from local.locality_data import get_locality, EMERGENCY_NUMBERS, CATEGORIES
+
+CALL_WEBHOOK_TOKEN = os.environ.get("CALL_WEBHOOK_TOKEN", "change-me-in-production")
+
+
+def to_e164(raw, default_cc="91"):
+    """User-typed phone -> +919876543210. Returns '' if unusable."""
+    raw = (raw or "").strip()
+    digits = re.sub(r"\D", "", raw)
+    if not digits:
+        return ""
+    if raw.startswith("+"):
+        return "+" + digits
+    if digits.startswith("00"):
+        return "+" + digits[2:]
+    if len(digits) == 11 and digits.startswith("0"):
+        return "+" + default_cc + digits[1:]
+    if len(digits) == 10:
+        return "+" + default_cc + digits
+    return "+" + digits
+
+
+@app.route("/webhook/connect-call", methods=["GET", "POST"])
+def connect_call():
+    """Called by the telephony provider, never by browsers.
+    Input: ?token=SECRET&digits=<worker id typed by the caller>
+    Output: the worker's number to connect the caller to."""
+    # 1. Only the provider (who knows the secret) may call this
+    token = request.args.get("token", "")
+    if not hmac.compare_digest(token, CALL_WEBHOOK_TOKEN):
+        abort(403)
+
+    # 2. Providers often wrap the keypad input in quotes, so keep digits only
+    worker_id = re.sub(r"\D", "", request.values.get("digits", ""))
+    wp = db.session.get(WorkerProfile, int(worker_id)) if worker_id else None
+
+    # 3. Refuse unknown, busy, or number-less workers
+    if not wp:
+        return jsonify(error="unknown_worker"), 404
+    if not wp.is_available:
+        return jsonify(error="worker_busy"), 404
+    number = to_e164(wp.user.phone)
+    if not number:
+        return jsonify(error="no_number"), 404
+
+    # 4. Exotel-style response. Adjust the shape for other providers (see below)
+    return jsonify({"fetch_after_attempt": False,
+                    "destination": {"numbers": [number]}})
+
+COMPANY_PHONE = os.environ.get("COMPANY_PHONE", "+911234567890")        # replace with your real number
+COMPANY_WHATSAPP = os.environ.get("COMPANY_WHATSAPP", "911234567890")   # digits only, with country code
+
+@app.context_processor
+def inject_company_contact():
+    return {"company_phone": COMPANY_PHONE, "company_whatsapp": COMPANY_WHATSAPP}
+
 
 @login_manager.user_loader
 def load_user(user_id):
@@ -87,6 +146,7 @@ def search():
     q = request.args.get('q', '').strip()
     state = request.args.get('state', '').strip()
     city = request.args.get('city', '').strip()
+    available_only = request.args.get('available') == '1'     
 
     # Only workers, joined with their profile
     query = users.query.join(users.worker_profile).filter(users.role == "worker")
@@ -106,6 +166,10 @@ def search():
     if city:
         query = query.filter(func.lower(users.city) == city.lower())
 
+    if available_only:                                          # NEW
+        query = query.filter(WorkerProfile.is_available.is_(True))
+
+
     # Available workers first, then most experienced
     results = query.order_by(
         WorkerProfile.is_available.desc(),
@@ -113,7 +177,7 @@ def search():
     ).all()
 
     return render_template('search.html', query=q, state=state,
-                           city=city, results=results)
+                           city=city, available_only=available_only, results=results)
 
 def worker_required(view):
     """Use under @login_required. Redirects non-workers to their profile."""
@@ -124,6 +188,16 @@ def worker_required(view):
             return redirect(url_for("profile"))
         return view(*args, **kwargs)
     return wrapped
+
+
+@app.route("/locality")
+def locality():
+    state = request.args.get("state", "").strip()
+    city = request.args.get("city", "").strip()
+    directory = get_locality(state, city) if city else None
+    return render_template("locality.html", state=state, city=city,
+                           directory=directory, emergency=EMERGENCY_NUMBERS,
+                           categories=CATEGORIES)
 
 
 @app.route("/profile/edit", methods=["GET", "POST"])

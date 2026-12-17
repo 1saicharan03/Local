@@ -90,6 +90,11 @@
                             href="{{ url_for('home') }}">Home</a>
                     </li>
 
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'locality' %}active{% endif %}"
+                         id="localityLink" href="{{ url_for('locality') }}">Locality</a>
+                    </li>
+
                     {% if current_user.is_authenticated %}
 
                         <li class="nav-item">
@@ -130,7 +135,7 @@
 
                         <input type="hidden" name="state" id="searchState">
                         <input type="hidden" name="city" id="searchCity">
-                    <button class="btn btn-outline-light" type="submit">Search</button>
+                   <button class="btn custom-search-btn" type="submit">Search</button>
                 </form>
 
                 <!-- LOCATION -->

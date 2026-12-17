@@ -16,46 +16,85 @@
     &middot; {{ results|length }} found
 </p>
 
+{% if city %}
+<p class="mb-4">
+    <a href="{{ url_for('locality', state=state or None, city=city) }}"
+       class="small">Hospitals, police and emergency numbers in {{ city }} &rarr;</a>
+</p>
+{% endif %}
+
+<form method="get" action="{{ url_for('search') }}" class="mb-4">
+    <input type="hidden" name="q" value="{{ query }}">
+    <input type="hidden" name="state" value="{{ state }}">
+    <input type="hidden" name="city" value="{{ city }}">
+    <div class="form-check form-switch">
+        <input class="form-check-input" type="checkbox" role="switch" id="availableOnly"
+               name="available" value="1" {% if available_only %}checked{% endif %}
+               onchange="this.form.submit()">
+        <label class="form-check-label" for="availableOnly">Show available workers only</label>
+    </div>
+</form>
+
 {% if results %}
 <div class="row g-4">
     {% for user in results %}
     {% set wp = user.worker_profile %}
     <div class="col-md-6 col-lg-4">
-        <div class="card shadow-sm border-0 rounded-4 h-100">
+        <div class="card shadow-sm border-0 rounded-4 h-100{% if not wp.is_available %} opacity-75{% endif %}">
             <div class="card-body p-4">
 
-                <div class="d-flex justify-content-between align-items-start mb-2">
+                <div class="d-flex justify-content-between align-items-start mb-3">
                     <div>
                         <h5 class="fw-bold mb-0">{{ user.username }}</h5>
                         <div class="text-muted">{{ wp.occupation }}</div>
                     </div>
-                    <span class="badge {{ 'bg-success' if wp.is_available else 'bg-secondary' }}">
-                        {{ 'Available' if wp.is_available else 'Busy' }}
-                    </span>
+                    {% if wp.is_available %}
+                        <span class="badge rounded-pill bg-success">● Available</span>
+                    {% else %}
+                        <span class="badge rounded-pill bg-danger">● Busy</span>
+                    {% endif %}
                 </div>
 
                 <p class="mb-1 small">
+                    <span class="text-muted">Charges:</span>
+                    <strong>{{ wp.charges or 'Not set' }}</strong>
+                </p>
+                <p class="mb-1 small">
+                    <span class="text-muted">Experience:</span>
+                    {% if wp.experience is not none %}{{ wp.experience }} yrs{% else %}Not set{% endif %}
+                </p>
+                <p class="mb-1 small">
+                    <span class="text-muted">Location:</span>
                     {% if user.city or user.state %}
                         {{ user.city or '' }}{% if user.city and user.state %}, {% endif %}{{ user.state or '' }}
                     {% else %}
-                        Location not set
+                        Not set
                     {% endif %}
-                </p>
-                <p class="mb-1 small">Charges: {{ wp.charges or 'Not set' }}</p>
-                <p class="mb-1 small">
-                    Experience:
-                    {% if wp.experience is not none %}{{ wp.experience }} yrs{% else %}Not set{% endif %}
                 </p>
 
                 {% if wp.bio %}
                     <p class="small text-muted mt-2 mb-0">{{ wp.bio|truncate(100) }}</p>
                 {% endif %}
 
-                {% if user.phone %}
-                    <hr>
-                    <a href="tel:{{ user.phone }}" class="btn custom-apply-btn btn-sm w-100">
-                        Call {{ user.phone }}
-                    </a>
+                <hr>
+                {% if wp.is_available %}
+                    {% set msg = "Hi, I would like to book " ~ user.username ~ " (" ~ wp.occupation ~ ", Worker ID " ~ wp.id ~ ") from Local." %}
+                    <div class="d-flex gap-2">
+                        <a href="tel:{{ company_phone }},,{{ wp.id }}%23"
+                           class="btn custom-apply-btn btn-sm flex-fill">Call Worker</a>
+                        <a href="https://wa.me/{{ company_whatsapp }}?text={{ msg|urlencode }}"
+                           target="_blank" rel="noopener"
+                           class="btn btn-success btn-sm flex-fill">WhatsApp</a>
+                    </div>
+                    <p class="small text-muted text-center mt-2 mb-0">
+                        Connects via Local &middot; Worker ID: {{ wp.id }}
+                    </p>
+                {% else %}
+                    <div class="d-flex gap-2">
+                        <span class="btn btn-outline-secondary btn-sm flex-fill disabled" aria-disabled="true">Call Worker</span>
+                        <span class="btn btn-outline-secondary btn-sm flex-fill disabled" aria-disabled="true">WhatsApp</span>
+                    </div>
+                    <p class="small text-danger text-center mt-2 mb-0">Currently busy, try again later</p>
                 {% endif %}
 
             </div>
@@ -67,7 +106,10 @@
 {% else %}
 <div class="text-center text-muted py-5">
     <h5>No workers found</h5>
-    <p class="mb-0">Try a different search or change your location.</p>
+    <p class="mb-0">
+        {% if available_only %}No available workers match. Try turning off the availability filter.
+        {% else %}Try a different search or change your location.{% endif %}
+    </p>
 </div>
 {% endif %}
 {% endblock %}

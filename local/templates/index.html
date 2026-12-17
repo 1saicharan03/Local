@@ -1,7 +1,26 @@
 {% extends "base.html" %}
-{% block title %}Local{% endblock %}
+{% block title %}Local - Find Service Providers Nearby{% endblock %}
+
 {% block content %}
+<div class="text-center py-5">
+    <h1 class="fw-bold mb-3">Find Trusted Local Help Near You</h1>
+    <p class="text-muted fs-5 mb-5">
+        Connect directly with skilled workers and service providers in your locality.
+    </p>
 
-<p>hey?</p>
-
+    <div class="d-flex flex-wrap justify-content-center gap-3">
+        <a class="btn btn-light border rounded-pill px-4 py-2 category-pill"
+           href="{{ url_for('search', q='Electrician') }}">⚡ Electrician</a>
+        <a class="btn btn-light border rounded-pill px-4 py-2 category-pill"
+           href="{{ url_for('search', q='Plumber') }}">🔧 Plumber</a>
+        <a class="btn btn-light border rounded-pill px-4 py-2 category-pill"
+           href="{{ url_for('search', q='Carpenter') }}">🪚 Carpenter</a>
+        <a class="btn btn-light border rounded-pill px-4 py-2 category-pill"
+           href="{{ url_for('search', q='Painter') }}">🎨 Painter</a>
+        <a class="btn btn-light border rounded-pill px-4 py-2 category-pill"
+           href="{{ url_for('search', q='Tutor') }}">📚 Tutor</a>
+        <a class="btn btn-light border rounded-pill px-4 py-2 category-pill"
+           href="{{ url_for('search', q='Driver') }}">🚗 Driver</a>
+    </div>
+</div>
 {% endblock %}

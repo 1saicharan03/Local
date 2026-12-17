@@ -13,8 +13,27 @@ const searchCity = document.getElementById("searchCity");
 
 // Keep the search form's hidden inputs in sync with the chosen location
 function syncSearchLocation(state, city) {
-    searchState.value = state || "";
-    searchCity.value = city || "";
+    if (searchState) searchState.value = state || "";
+    if (searchCity) searchCity.value = city || "";
+
+    document.querySelectorAll(".category-pill").forEach(link => {
+        const url = new URL(link.href, window.location.origin);
+        if (state) url.searchParams.set("state", state);
+        else url.searchParams.delete("state");
+        if (city) url.searchParams.set("city", city);
+        else url.searchParams.delete("city");
+        link.href = url.toString();
+    });
+
+    const localityLink = document.getElementById("localityLink");
+    if (localityLink) {
+        const url = new URL(localityLink.href, window.location.origin);
+        if (state) url.searchParams.set("state", state);
+        else url.searchParams.delete("state");
+        if (city) url.searchParams.set("city", city);
+        else url.searchParams.delete("city");
+        localityLink.href = url.toString();
+    }
 }
 
 // ================================
@@ -112,5 +131,6 @@ clearBtn.addEventListener("click", () => {
     // Close dropdown
     const dropdownButton = document.querySelector(".location-btn");
     bootstrap.Dropdown.getOrCreateInstance(dropdownButton).hide();
+
 
 });
